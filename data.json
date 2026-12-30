@@ -258,11 +258,11 @@
     "source": "API"
   },
   {
-    "date":"2026-12-29",
-    "hours": 0,
-    "totalHours": 273,
+    "date": "2026-12-29",
+    "hours": 13,
+    "totalHours": 286,
     "pcHours": 1,
-    "totalPcHours" :4,
+    "totalPcHours": 4,
     "source": "API"
   }
 ]
