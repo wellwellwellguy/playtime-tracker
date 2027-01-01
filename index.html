@@ -9,9 +9,9 @@
     :root {
       --text: #ffffff;
       --muted: rgba(255, 255, 255, 0.78);
-      --ps5-red: #d97a88;
-      --pc-blue: #6ec6c2;
-      --steam-green: #68b984;
+      --ps5-red: #FF0000;
+      --pc-blue: #0000CD;
+      --steam-green: #00CD00;
       --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
     }
 
@@ -247,17 +247,17 @@
 
     .legend-swatch.ps5 {
       background: var(--ps5-red);
-      box-shadow: 0 0 10px rgba(217, 122, 136, 0.35);
+      box-shadow: 0 0 10px rgba(255, 0, 0, 0.35);
     }
 
     .legend-swatch.pc {
       background: var(--pc-blue);
-      box-shadow: 0 0 10px rgba(110, 198, 194, 0.35);
+      box-shadow: 0 0 10px rgba(0, 0, 205, 0.35);
     }
 
     .legend-swatch.steam {
       background: var(--steam-green);
-      box-shadow: 0 0 10px rgba(104, 185, 132, 0.35);
+      box-shadow: 0 0 10px rgba(0, 205, 0, 0.35);
     }
 
     .r-mark {
@@ -382,10 +382,9 @@
     <section class="liquid card chart-card" data-lg-radius="28" data-lg-bezel="40" data-lg-scale="50">
       <div class="toolbar">
         <div id="rangeGroup" class="liquid ranges" data-lg-radius="999" data-lg-bezel="18" data-lg-scale="28" role="group" aria-label="Time-section">
-          <button type="button" class="range-btn" data-range="3d">3D</button>
           <button type="button" class="range-btn" data-range="week">This Week</button>
-          <button type="button" class="range-btn" data-range="14d">14D</button>
           <button type="button" class="range-btn" data-range="month">This Month</button>
+          <button type="button" class="range-btn" data-range="year">This Year</button>
           <button type="button" class="range-btn active" data-range="all">All-time</button>
         </div>
 
@@ -610,10 +609,9 @@
     })();
 
     const RANGE_LABELS = {
-      "3d": "3 days",
       week: "This Week",
-      "14d": "14 days",
       month: "This Month",
+      year: "This Year",
       all: "All-time",
     };
 
@@ -742,12 +740,21 @@
         return entries.filter((e) => e.iso >= monthStart);
       }
 
-      const daysMap = { "3d": 3, "14d": 14 };
-      const days = daysMap[range] || entries.length;
-      const latest = entries[entries.length - 1].dateObj;
-      const cutoff = new Date(latest.getFullYear(), latest.getMonth(), latest.getDate() - (days - 1));
-      const cutoffIso = toIsoLocal(cutoff);
-      return entries.filter((e) => e.iso >= cutoffIso);
+      if (range === "year") {
+        const now = new Date();
+        const yearStart = `${now.getFullYear()}-01-01`;
+        return entries.filter((e) => e.iso >= yearStart);
+      }
+
+      return entries;
+    }
+
+    function startLineAtFirstRecorded(entries, dailyGetter, totalGetter) {
+      const firstActiveIndex = entries.findIndex((e) => dailyGetter(e) > 0 || totalGetter(e) > 0);
+      if (firstActiveIndex === -1) {
+        return entries.map(() => null);
+      }
+      return entries.map((e, idx) => (idx < firstActiveIndex ? null : totalGetter(e)));
     }
 
     function render() {
@@ -758,7 +765,7 @@
       const pcSum = filtered.reduce((acc, e) => acc + Math.floor(e.pcDailyHours), 0);
       const steamSum = filtered.reduce((acc, e) => acc + Math.floor(e.steamDailyHours), 0);
       const sum = ps5Sum + pcSum + steamSum;
-      const avg = filtered.length ? Math.floor(sum / filtered.length) : 0;
+      const avg = filtered.length ? (sum / filtered.length).toFixed(1) : "0.0";
       const rangeLabel = RANGE_LABELS[state.range] || "All-time";
 
       const latestCombinedTotal = latest
@@ -778,10 +785,9 @@
       document.getElementById("kpiSteamSum").textContent = `${steamSum} h`;
       document.getElementById("kpiSteamSumSub").textContent = rangeLabel;
 
-      document.getElementById("kpiAvg").textContent = `${avg} h`;
+      document.getElementById("kpiAvg").textContent = filtered.length ? `${avg} h` : "—";
       document.getElementById("kpiAvgSub").textContent = rangeLabel;
 
-      // Tabelle zeigt immer alle Einträge unabhängig vom gewählten Time-Section-Filter
       const tbody = document.getElementById("historyBody");
       if (!state.entries.length) {
         tbody.innerHTML = `<tr><td colspan="5" class="empty-msg">No entries</td></tr>`;
@@ -810,13 +816,21 @@
       const ctx = document.getElementById("playtimeChart").getContext("2d");
       if (state.chart) state.chart.destroy();
 
-      const ps5Series = filtered.map((e) => (isTotal ? Math.floor(e.totalHours) : Math.floor(e.hours)));
-      const pcSeries = filtered.map((e) => (isTotal ? Math.floor(e.pcTotalHours) : Math.floor(e.pcDailyHours)));
-      const steamSeries = filtered.map((e) => (isTotal ? Math.floor(e.steamTotalHours) : Math.floor(e.steamDailyHours)));
+      const ps5Series = isTotal
+        ? startLineAtFirstRecorded(filtered, (e) => e.hours, (e) => Math.floor(e.totalHours))
+        : filtered.map((e) => Math.floor(e.hours));
+
+      const pcSeries = isTotal
+        ? startLineAtFirstRecorded(filtered, (e) => e.pcDailyHours, (e) => Math.floor(e.pcTotalHours))
+        : filtered.map((e) => Math.floor(e.pcDailyHours));
+
+      const steamSeries = isTotal
+        ? startLineAtFirstRecorded(filtered, (e) => e.steamDailyHours, (e) => Math.floor(e.steamTotalHours))
+        : filtered.map((e) => Math.floor(e.steamDailyHours));
 
       function makePointRadii(series, activeRadius) {
         if (!isTotal) return 0;
-        return series.map((v) => (v > 0 ? activeRadius : 0));
+        return series.map((v) => (typeof v === "number" && v > 0 ? activeRadius : 0));
       }
 
       state.chart = new Chart(ctx, {
@@ -827,44 +841,59 @@
             {
               label: "PlayStation® 5",
               data: ps5Series,
-              borderColor: "#d97a88",
-              backgroundColor: isTotal ? "rgba(217, 122, 136, 0.18)" : "rgba(217, 122, 136, 0.78)",
+              borderColor: "#FF0000",
+              hoverBorderColor: "#FF0000",
+              backgroundColor: isTotal ? "rgba(255, 0, 0, 0.18)" : "rgba(255, 0, 0, 0.85)",
+              hoverBackgroundColor: isTotal ? "rgba(255, 0, 0, 0.18)" : "rgba(255, 0, 0, 0.85)",
               borderWidth: isTotal ? 2.2 : 0,
               borderRadius: 0,
               borderSkipped: false,
               fill: isTotal,
               tension: 0.32,
+              spanGaps: false,
               pointRadius: makePointRadii(ps5Series, 3),
               pointHoverRadius: makePointRadii(ps5Series, 5),
-              pointBackgroundColor: "#d97a88",
+              pointBackgroundColor: "#FF0000",
+              pointHoverBackgroundColor: "#FF0000",
+              pointHoverBorderColor: "#FF0000",
             },
             {
               label: "PC Port",
               data: pcSeries,
-              borderColor: "#6ec6c2",
-              backgroundColor: isTotal ? "rgba(110, 198, 194, 0.18)" : "rgba(110, 198, 194, 0.78)",
+              borderColor: "#0000CD",
+              hoverBorderColor: "#0000CD",
+              backgroundColor: isTotal ? "rgba(0, 0, 205, 0.18)" : "rgba(0, 0, 205, 0.85)",
+              hoverBackgroundColor: isTotal ? "rgba(0, 0, 205, 0.18)" : "rgba(0, 0, 205, 0.85)",
               borderWidth: isTotal ? 2.2 : 0,
               borderRadius: 0,
               borderSkipped: false,
               fill: isTotal,
               tension: 0.32,
+              spanGaps: false,
               pointRadius: makePointRadii(pcSeries, 3),
               pointHoverRadius: makePointRadii(pcSeries, 5),
-              pointBackgroundColor: "#6ec6c2",
+              pointBackgroundColor: "#0000CD",
+              pointHoverBackgroundColor: "#0000CD",
+              pointHoverBorderColor: "#0000CD",
             },
             {
               label: "Steam",
               data: steamSeries,
-              borderColor: "#68b984",
-              backgroundColor: isTotal ? "rgba(104, 185, 132, 0.18)" : "rgba(104, 185, 132, 0.78)",
+              borderColor: "#00CD00",
+              hoverBorderColor: "#00CD00",
+              backgroundColor: isTotal ? "rgba(0, 205, 0, 0.18)" : "rgba(0, 205, 0, 0.85)",
+              hoverBackgroundColor: isTotal ? "rgba(0, 205, 0, 0.18)" : "rgba(0, 205, 0, 0.85)",
               borderWidth: isTotal ? 2.2 : 0,
               borderRadius: 0,
               borderSkipped: false,
               fill: isTotal,
               tension: 0.32,
+              spanGaps: false,
               pointRadius: makePointRadii(steamSeries, 3),
               pointHoverRadius: makePointRadii(steamSeries, 5),
-              pointBackgroundColor: "#68b984",
+              pointBackgroundColor: "#00CD00",
+              pointHoverBackgroundColor: "#00CD00",
+              pointHoverBorderColor: "#00CD00",
             },
           ],
         },
@@ -878,9 +907,6 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              filter(item) {
-                return Math.floor(item.parsed.y ?? 0) > 0;
-              },
               callbacks: {
                 title(items) {
                   return items.length ? items[0].label : "";
