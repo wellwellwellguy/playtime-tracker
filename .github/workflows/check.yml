@@ -1,4 +1,4 @@
-name: PSN Daily Check
+name: Fetch Playtime
 
 on:
   schedule:
@@ -37,6 +37,8 @@ jobs:
       - name: Install psn-api and run check
         env:
           PSN_NPSSO: ${{ secrets.PSN_NPSSO }}
+          STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+          STEAM_ID: ${{ secrets.STEAM_ID }}
         run: |
           set -euo pipefail
           cd work
@@ -44,7 +46,7 @@ jobs:
           npm install psn-api --no-audit --no-fund
           node fetch-psn.js
 
-      - name: Update data.json via GitHub API
+      - name: Update data.json
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
