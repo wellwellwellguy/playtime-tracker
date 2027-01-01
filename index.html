@@ -9,9 +9,9 @@
     :root {
       --text: #ffffff;
       --muted: rgba(255, 255, 255, 0.78);
-      --ps5-red: #ff3b5c;
-      --pc-blue: #22d3cc;
-      --steam-green: #22c55e;
+      --ps5-red: #d97a88;
+      --pc-blue: #6ec6c2;
+      --steam-green: #68b984;
       --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
     }
 
@@ -63,8 +63,8 @@
     .liquid {
       position: relative;
       background: transparent;
-      backdrop-filter: var(--lg-filter, blur(14px) saturate(165%));
-      -webkit-backdrop-filter: var(--lg-filter, blur(14px) saturate(165%));
+      backdrop-filter: var(--lg-filter, blur(14px) saturate(145%));
+      -webkit-backdrop-filter: var(--lg-filter, blur(14px) saturate(145%));
       border: none;
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.14);
       isolation: isolate;
@@ -76,7 +76,7 @@
 
     .kpis {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.56fr) minmax(0, 0.72fr);
       gap: 14px;
     }
 
@@ -88,12 +88,12 @@
     .kpi-split {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
+      gap: 12px;
       align-items: start;
     }
 
     .kpi-split-item:not(:last-child) {
-      padding-right: 10px;
+      padding-right: 12px;
       border-right: 1px solid rgba(255, 255, 255, 0.14);
     }
 
@@ -106,7 +106,7 @@
 
     .kpi-value {
       margin-top: 6px;
-      font-size: clamp(1.35rem, 2.4vw, 2rem);
+      font-size: clamp(1.35rem, 2.3vw, 2rem);
       font-weight: 650;
       letter-spacing: -0.02em;
     }
@@ -181,8 +181,8 @@
       width: calc(50% - 4px);
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: var(--lg-thumb-filter, blur(8px) saturate(180%));
-      -webkit-backdrop-filter: var(--lg-thumb-filter, blur(8px) saturate(180%));
+      backdrop-filter: var(--lg-thumb-filter, blur(8px) saturate(160%));
+      -webkit-backdrop-filter: var(--lg-thumb-filter, blur(8px) saturate(160%));
       border: none;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
       transform: translateX(0%);
@@ -247,17 +247,17 @@
 
     .legend-swatch.ps5 {
       background: var(--ps5-red);
-      box-shadow: 0 0 12px rgba(255, 59, 92, 0.55);
+      box-shadow: 0 0 10px rgba(217, 122, 136, 0.35);
     }
 
     .legend-swatch.pc {
       background: var(--pc-blue);
-      box-shadow: 0 0 12px rgba(34, 211, 204, 0.55);
+      box-shadow: 0 0 10px rgba(110, 198, 194, 0.35);
     }
 
     .legend-swatch.steam {
       background: var(--steam-green);
-      box-shadow: 0 0 12px rgba(34, 197, 94, 0.55);
+      box-shadow: 0 0 10px rgba(104, 185, 132, 0.35);
     }
 
     .r-mark {
@@ -276,8 +276,15 @@
     }
 
     .table-card {
-      padding: 10px 18px 14px;
+      padding: 18px 20px 16px;
       overflow-x: auto;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 620;
+      letter-spacing: -0.01em;
     }
 
     table {
@@ -313,6 +320,15 @@
     @media (max-width: 720px) {
       .kpis {
         grid-template-columns: 1fr;
+      }
+      .kpi-split {
+        grid-template-columns: 1fr;
+      }
+      .kpi-split-item:not(:last-child) {
+        padding-right: 0;
+        padding-bottom: 10px;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       }
       .segmented {
         width: 100%;
@@ -367,11 +383,9 @@
       <div class="toolbar">
         <div id="rangeGroup" class="liquid ranges" data-lg-radius="999" data-lg-bezel="18" data-lg-scale="28" role="group" aria-label="Time-section">
           <button type="button" class="range-btn" data-range="3d">3D</button>
-          <button type="button" class="range-btn" data-range="5d">5D</button>
           <button type="button" class="range-btn" data-range="week">This Week</button>
-          <button type="button" class="range-btn" data-range="7d">7D</button>
           <button type="button" class="range-btn" data-range="14d">14D</button>
-          <button type="button" class="range-btn" data-range="30d">30D</button>
+          <button type="button" class="range-btn" data-range="month">This Month</button>
           <button type="button" class="range-btn active" data-range="all">All-time</button>
         </div>
 
@@ -403,6 +417,7 @@
     </section>
 
     <section class="liquid card table-card" data-lg-radius="28" data-lg-bezel="38" data-lg-scale="48">
+      <h2 class="section-title">History</h2>
       <table>
         <thead>
           <tr>
@@ -584,7 +599,7 @@
           feDisp.setAttribute("scale", String(Math.min(maxDisp, scaleFactor)));
 
           const prop = el.hasAttribute("data-lg-thumb") ? "--lg-thumb-filter" : "--lg-filter";
-          el.style.setProperty(prop, `url(#${id}) saturate(170%)`);
+          el.style.setProperty(prop, `url(#${id}) saturate(145%)`);
         }
       });
 
@@ -596,11 +611,9 @@
 
     const RANGE_LABELS = {
       "3d": "3 days",
-      "5d": "5 days",
-      week: "Week",
-      "7d": "7 days",
+      week: "This Week",
       "14d": "14 days",
-      "30d": "30 days",
+      month: "This Month",
       all: "All-time",
     };
 
@@ -723,7 +736,13 @@
         return entries.filter((e) => e.iso >= mondayIso);
       }
 
-      const daysMap = { "3d": 3, "5d": 5, "7d": 7, "14d": 14, "30d": 30 };
+      if (range === "month") {
+        const now = new Date();
+        const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
+        return entries.filter((e) => e.iso >= monthStart);
+      }
+
+      const daysMap = { "3d": 3, "14d": 14 };
       const days = daysMap[range] || entries.length;
       const latest = entries[entries.length - 1].dateObj;
       const cutoff = new Date(latest.getFullYear(), latest.getMonth(), latest.getDate() - (days - 1));
@@ -762,11 +781,12 @@
       document.getElementById("kpiAvg").textContent = `${avg} h`;
       document.getElementById("kpiAvgSub").textContent = rangeLabel;
 
+      // Tabelle zeigt immer alle Einträge unabhängig vom gewählten Time-Section-Filter
       const tbody = document.getElementById("historyBody");
-      if (!filtered.length) {
+      if (!state.entries.length) {
         tbody.innerHTML = `<tr><td colspan="5" class="empty-msg">No entries</td></tr>`;
       } else {
-        tbody.innerHTML = [...filtered]
+        tbody.innerHTML = [...state.entries]
           .reverse()
           .map((e) => {
             const ps5Day = Math.floor(e.hours);
@@ -794,6 +814,11 @@
       const pcSeries = filtered.map((e) => (isTotal ? Math.floor(e.pcTotalHours) : Math.floor(e.pcDailyHours)));
       const steamSeries = filtered.map((e) => (isTotal ? Math.floor(e.steamTotalHours) : Math.floor(e.steamDailyHours)));
 
+      function makePointRadii(series, activeRadius) {
+        if (!isTotal) return 0;
+        return series.map((v) => (v > 0 ? activeRadius : 0));
+      }
+
       state.chart = new Chart(ctx, {
         type: isTotal ? "line" : "bar",
         data: {
@@ -802,41 +827,44 @@
             {
               label: "PlayStation® 5",
               data: ps5Series,
-              borderColor: "#ff3b5c",
-              backgroundColor: isTotal ? "rgba(255, 59, 92, 0.22)" : "rgba(255, 59, 92, 0.88)",
-              borderWidth: isTotal ? 2.5 : 0,
+              borderColor: "#d97a88",
+              backgroundColor: isTotal ? "rgba(217, 122, 136, 0.18)" : "rgba(217, 122, 136, 0.78)",
+              borderWidth: isTotal ? 2.2 : 0,
               borderRadius: 0,
               borderSkipped: false,
               fill: isTotal,
               tension: 0.32,
-              pointRadius: isTotal ? 3 : 0,
-              pointBackgroundColor: "#ff3b5c",
+              pointRadius: makePointRadii(ps5Series, 3),
+              pointHoverRadius: makePointRadii(ps5Series, 5),
+              pointBackgroundColor: "#d97a88",
             },
             {
               label: "PC Port",
               data: pcSeries,
-              borderColor: "#22d3cc",
-              backgroundColor: isTotal ? "rgba(34, 211, 204, 0.22)" : "rgba(34, 211, 204, 0.86)",
-              borderWidth: isTotal ? 2.5 : 0,
+              borderColor: "#6ec6c2",
+              backgroundColor: isTotal ? "rgba(110, 198, 194, 0.18)" : "rgba(110, 198, 194, 0.78)",
+              borderWidth: isTotal ? 2.2 : 0,
               borderRadius: 0,
               borderSkipped: false,
               fill: isTotal,
               tension: 0.32,
-              pointRadius: isTotal ? 3 : 0,
-              pointBackgroundColor: "#22d3cc",
+              pointRadius: makePointRadii(pcSeries, 3),
+              pointHoverRadius: makePointRadii(pcSeries, 5),
+              pointBackgroundColor: "#6ec6c2",
             },
             {
               label: "Steam",
               data: steamSeries,
-              borderColor: "#22c55e",
-              backgroundColor: isTotal ? "rgba(34, 197, 94, 0.22)" : "rgba(34, 197, 94, 0.86)",
-              borderWidth: isTotal ? 2.5 : 0,
+              borderColor: "#68b984",
+              backgroundColor: isTotal ? "rgba(104, 185, 132, 0.18)" : "rgba(104, 185, 132, 0.78)",
+              borderWidth: isTotal ? 2.2 : 0,
               borderRadius: 0,
               borderSkipped: false,
               fill: isTotal,
               tension: 0.32,
-              pointRadius: isTotal ? 3 : 0,
-              pointBackgroundColor: "#22c55e",
+              pointRadius: makePointRadii(steamSeries, 3),
+              pointHoverRadius: makePointRadii(steamSeries, 5),
+              pointBackgroundColor: "#68b984",
             },
           ],
         },
@@ -850,12 +878,16 @@
           plugins: {
             legend: { display: false },
             tooltip: {
+              filter(item) {
+                return Math.floor(item.parsed.y ?? 0) > 0;
+              },
               callbacks: {
                 title(items) {
                   return items.length ? items[0].label : "";
                 },
                 label(item) {
                   const val = Math.floor(item.parsed.y ?? 0);
+                  if (val <= 0) return null;
                   return `${item.dataset.label}: ${val} h`;
                 },
               },
