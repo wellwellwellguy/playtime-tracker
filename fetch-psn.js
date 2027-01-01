@@ -6,7 +6,8 @@ const {
   getUserTitles,
 } = require("psn-api");
 
-const STEAM_GTA5_APP_ID = 271590; // GTA V (Test für Steam-Konzept)
+const STEAM_GTA5_APP_ID = 271590;
+const STEAM_VANITY_URL = "wellwellwellguy";
 
 function isoDurationToHours(duration = "") {
   const h = Number((duration.match(/(\d+)H/) || [0, 0])[1]);
@@ -31,10 +32,30 @@ function getYesterdayVienna() {
   return yesterday.toLocaleDateString("sv-SE", { timeZone: "Europe/Vienna" });
 }
 
+async function resolveSteamId(apiKey) {
+  if (process.env.STEAM_ID) return process.env.STEAM_ID.trim();
+
+  const url =
+    `https://api.steampowered.com/ISteamUser/ResolveVanityURL/v1/` +
+    `?key=${encodeURIComponent(apiKey)}` +
+    `&vanityurl=${encodeURIComponent(STEAM_VANITY_URL)}`;
+
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Steam ResolveVanityURL HTTP ${res.status}`);
+  }
+  const json = await res.json();
+  if (json?.response?.success !== 1 || !json?.response?.steamid) {
+    throw new Error("Steam Vanity-URL konnte nicht aufgelöst werden.");
+  }
+  return String(json.response.steamid);
+}
+
 async function fetchSteamHours(appId = STEAM_GTA5_APP_ID) {
   const apiKey = process.env.STEAM_API_KEY;
-  const steamId = process.env.STEAM_ID;
-  if (!apiKey || !steamId) return null;
+  if (!apiKey) return null;
+
+  const steamId = await resolveSteamId(apiKey);
 
   const url =
     `https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/` +
@@ -126,7 +147,6 @@ async function fetchSteamHours(appId = STEAM_GTA5_APP_ID) {
 
   const totalPcHours = prevTotalPc + pcHours;
 
-  // Steam (GTA V als Test-AppID)
   const prevTotalSteam =
     lastEarlier && typeof lastEarlier.totalSteamHours === "number" && Number.isFinite(lastEarlier.totalSteamHours)
       ? Math.floor(lastEarlier.totalSteamHours)
