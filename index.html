@@ -9,9 +9,9 @@
     :root {
       --text: #ffffff;
       --muted: rgba(255, 255, 255, 0.78);
-      --ps5-red: #FF0000;
-      --pc-blue: #0000CD;
-      --steam-green: #00CD00;
+      --ps5-red: #d95b66;
+      --pc-blue: #4c73b8;
+      --steam-green: #4fb86d;
       --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
     }
 
@@ -63,8 +63,8 @@
     .liquid {
       position: relative;
       background: transparent;
-      backdrop-filter: var(--lg-filter, blur(14px) saturate(145%));
-      -webkit-backdrop-filter: var(--lg-filter, blur(14px) saturate(145%));
+      backdrop-filter: var(--lg-filter, blur(14px) saturate(140%));
+      -webkit-backdrop-filter: var(--lg-filter, blur(14px) saturate(140%));
       border: none;
       box-shadow: 0 18px 44px rgba(0, 0, 0, 0.14);
       isolation: isolate;
@@ -181,8 +181,8 @@
       width: calc(50% - 4px);
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: var(--lg-thumb-filter, blur(8px) saturate(160%));
-      -webkit-backdrop-filter: var(--lg-thumb-filter, blur(8px) saturate(160%));
+      backdrop-filter: var(--lg-thumb-filter, blur(8px) saturate(150%));
+      -webkit-backdrop-filter: var(--lg-thumb-filter, blur(8px) saturate(150%));
       border: none;
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
       transform: translateX(0%);
@@ -242,22 +242,23 @@
       width: 14px;
       height: 14px;
       border-radius: 3px;
+      border: 1.5px solid #000000;
       flex: 0 0 auto;
     }
 
     .legend-swatch.ps5 {
       background: var(--ps5-red);
-      box-shadow: 0 0 10px rgba(255, 0, 0, 0.35);
+      box-shadow: 0 0 10px rgba(217, 91, 102, 0.3);
     }
 
     .legend-swatch.pc {
       background: var(--pc-blue);
-      box-shadow: 0 0 10px rgba(0, 0, 205, 0.35);
+      box-shadow: 0 0 10px rgba(76, 115, 184, 0.3);
     }
 
     .legend-swatch.steam {
       background: var(--steam-green);
-      box-shadow: 0 0 10px rgba(0, 205, 0, 0.35);
+      box-shadow: 0 0 10px rgba(79, 184, 109, 0.3);
     }
 
     .r-mark {
@@ -598,7 +599,7 @@
           feDisp.setAttribute("scale", String(Math.min(maxDisp, scaleFactor)));
 
           const prop = el.hasAttribute("data-lg-thumb") ? "--lg-thumb-filter" : "--lg-filter";
-          el.style.setProperty(prop, `url(#${id}) saturate(145%)`);
+          el.style.setProperty(prop, `url(#${id}) saturate(140%)`);
         }
       });
 
@@ -841,11 +842,11 @@
             {
               label: "PlayStation® 5",
               data: ps5Series,
-              borderColor: "#FF0000",
-              hoverBorderColor: "#FF0000",
-              backgroundColor: isTotal ? "rgba(255, 0, 0, 0.18)" : "rgba(255, 0, 0, 0.85)",
-              hoverBackgroundColor: isTotal ? "rgba(255, 0, 0, 0.18)" : "rgba(255, 0, 0, 0.85)",
-              borderWidth: isTotal ? 2.2 : 0,
+              borderColor: isTotal ? "#d95b66" : "#000000",
+              hoverBorderColor: isTotal ? "#d95b66" : "#000000",
+              backgroundColor: isTotal ? "rgba(217, 91, 102, 0.2)" : "rgba(217, 91, 102, 0.85)",
+              hoverBackgroundColor: isTotal ? "rgba(217, 91, 102, 0.2)" : "rgba(217, 91, 102, 0.85)",
+              borderWidth: isTotal ? 2.2 : 1.5,
               borderRadius: 0,
               borderSkipped: false,
               fill: isTotal,
@@ -853,18 +854,21 @@
               spanGaps: false,
               pointRadius: makePointRadii(ps5Series, 3),
               pointHoverRadius: makePointRadii(ps5Series, 5),
-              pointBackgroundColor: "#FF0000",
-              pointHoverBackgroundColor: "#FF0000",
-              pointHoverBorderColor: "#FF0000",
+              pointBackgroundColor: "#d95b66",
+              pointBorderColor: "#000000",
+              pointBorderWidth: 1.5,
+              pointHoverBackgroundColor: "#d95b66",
+              pointHoverBorderColor: "#000000",
+              pointHoverBorderWidth: 1.5,
             },
             {
               label: "PC Port",
               data: pcSeries,
-              borderColor: "#0000CD",
-              hoverBorderColor: "#0000CD",
-              backgroundColor: isTotal ? "rgba(0, 0, 205, 0.18)" : "rgba(0, 0, 205, 0.85)",
-              hoverBackgroundColor: isTotal ? "rgba(0, 0, 205, 0.18)" : "rgba(0, 0, 205, 0.85)",
-              borderWidth: isTotal ? 2.2 : 0,
+              borderColor: isTotal ? "#4c73b8" : "#000000",
+              hoverBorderColor: isTotal ? "#4c73b8" : "#000000",
+              backgroundColor: isTotal ? "rgba(76, 115, 184, 0.2)" : "rgba(76, 115, 184, 0.85)",
+              hoverBackgroundColor: isTotal ? "rgba(76, 115, 184, 0.2)" : "rgba(76, 115, 184, 0.85)",
+              borderWidth: isTotal ? 2.2 : 1.5,
               borderRadius: 0,
               borderSkipped: false,
               fill: isTotal,
@@ -872,18 +876,21 @@
               spanGaps: false,
               pointRadius: makePointRadii(pcSeries, 3),
               pointHoverRadius: makePointRadii(pcSeries, 5),
-              pointBackgroundColor: "#0000CD",
-              pointHoverBackgroundColor: "#0000CD",
-              pointHoverBorderColor: "#0000CD",
+              pointBackgroundColor: "#4c73b8",
+              pointBorderColor: "#000000",
+              pointBorderWidth: 1.5,
+              pointHoverBackgroundColor: "#4c73b8",
+              pointHoverBorderColor: "#000000",
+              pointHoverBorderWidth: 1.5,
             },
             {
               label: "Steam",
               data: steamSeries,
-              borderColor: "#00CD00",
-              hoverBorderColor: "#00CD00",
-              backgroundColor: isTotal ? "rgba(0, 205, 0, 0.18)" : "rgba(0, 205, 0, 0.85)",
-              hoverBackgroundColor: isTotal ? "rgba(0, 205, 0, 0.18)" : "rgba(0, 205, 0, 0.85)",
-              borderWidth: isTotal ? 2.2 : 0,
+              borderColor: isTotal ? "#4fb86d" : "#000000",
+              hoverBorderColor: isTotal ? "#4fb86d" : "#000000",
+              backgroundColor: isTotal ? "rgba(79, 184, 109, 0.2)" : "rgba(79, 184, 109, 0.85)",
+              hoverBackgroundColor: isTotal ? "rgba(79, 184, 109, 0.2)" : "rgba(79, 184, 109, 0.85)",
+              borderWidth: isTotal ? 2.2 : 1.5,
               borderRadius: 0,
               borderSkipped: false,
               fill: isTotal,
@@ -891,9 +898,12 @@
               spanGaps: false,
               pointRadius: makePointRadii(steamSeries, 3),
               pointHoverRadius: makePointRadii(steamSeries, 5),
-              pointBackgroundColor: "#00CD00",
-              pointHoverBackgroundColor: "#00CD00",
-              pointHoverBorderColor: "#00CD00",
+              pointBackgroundColor: "#4fb86d",
+              pointBorderColor: "#000000",
+              pointBorderWidth: 1.5,
+              pointHoverBackgroundColor: "#4fb86d",
+              pointHoverBorderColor: "#000000",
+              pointHoverBorderWidth: 1.5,
             },
           ],
         },
