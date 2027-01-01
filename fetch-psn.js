@@ -6,7 +6,7 @@ const {
   getUserTitles,
 } = require("psn-api");
 
-const STEAM_GTA5_APP_ID = 271590;
+const STEAM_GTA5_APP_IDS = [271590, 3240220]; // GTA V Legacy + Enhanced
 const STEAM_VANITY_URL = "wellwellwellguy";
 
 function isoDurationToHours(duration = "") {
@@ -51,9 +51,12 @@ async function resolveSteamId(apiKey) {
   return String(json.response.steamid);
 }
 
-async function fetchSteamHours(appId = STEAM_GTA5_APP_ID) {
+async function fetchSteamHours(appIds = STEAM_GTA5_APP_IDS) {
   const apiKey = process.env.STEAM_API_KEY;
-  if (!apiKey) return null;
+  if (!apiKey) {
+    console.warn("Steam skipped: STEAM_API_KEY missing");
+    return null;
+  }
 
   const steamId = await resolveSteamId(apiKey);
 
@@ -61,7 +64,7 @@ async function fetchSteamHours(appId = STEAM_GTA5_APP_ID) {
     `https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/` +
     `?key=${encodeURIComponent(apiKey)}` +
     `&steamid=${encodeURIComponent(steamId)}` +
-    `&appids_filter[0]=${encodeURIComponent(String(appId))}` +
+    `&include_appinfo=1` +
     `&include_played_free_games=1`;
 
   const res = await fetch(url);
@@ -69,9 +72,21 @@ async function fetchSteamHours(appId = STEAM_GTA5_APP_ID) {
     throw new Error(`Steam API HTTP ${res.status}`);
   }
   const json = await res.json();
-  const game = (json?.response?.games || []).find((g) => Number(g.appid) === Number(appId));
-  const minutes = typeof game?.playtime_forever === "number" ? game.playtime_forever : 0;
-  return Math.max(0, Math.floor(minutes / 60));
+  const games = json?.response?.games || [];
+
+  const matched = games.filter((g) => appIds.includes(Number(g.appid)));
+  if (!matched.length) {
+    console.warn(
+      `Steam GetOwnedGames returned ${games.length} games, none matching ${appIds.join(", ")}`
+    );
+    return null;
+  }
+
+  const totalMinutes = matched.reduce(
+    (sum, g) => sum + (typeof g.playtime_forever === "number" ? g.playtime_forever : 0),
+    0
+  );
+  return Math.max(0, Math.floor(totalMinutes / 60));
 }
 
 (async () => {
@@ -147,6 +162,7 @@ async function fetchSteamHours(appId = STEAM_GTA5_APP_ID) {
 
   const totalPcHours = prevTotalPc + pcHours;
 
+  // Steam (GTA V Legacy + Enhanced als Test-AppIDs)
   const prevTotalSteam =
     lastEarlier && typeof lastEarlier.totalSteamHours === "number" && Number.isFinite(lastEarlier.totalSteamHours)
       ? Math.floor(lastEarlier.totalSteamHours)
@@ -161,9 +177,9 @@ async function fetchSteamHours(appId = STEAM_GTA5_APP_ID) {
 
   let steamCumulative = null;
   try {
-    steamCumulative = await fetchSteamHours(STEAM_GTA5_APP_ID);
+    steamCumulative = await fetchSteamHours(STEAM_GTA5_APP_IDS);
   } catch (err) {
-    console.warn("Steam fetch failed, keeping previous value:", err.message);
+    console.error("Steam fetch error:", err);
   }
 
   const totalSteamHours =
