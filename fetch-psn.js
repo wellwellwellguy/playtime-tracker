@@ -6,7 +6,7 @@ const {
   getUserTitles,
 } = require("psn-api");
 
-const STEAM_GTA5_APP_IDS = [271590, 3240220];
+const STEAM_GTA6_APP_ID = null;
 const STEAM_VANITY_URL = "wellwellwellguy";
 
 function isoDurationToHours(duration = "") {
@@ -33,7 +33,9 @@ function getYesterdayVienna() {
 }
 
 async function resolveSteamId(apiKey) {
-  if (process.env.STEAM_ID) return process.env.STEAM_ID.trim();
+  if (process.env.STEAM_ID && process.env.STEAM_ID.trim()) {
+    return process.env.STEAM_ID.trim();
+  }
 
   const url =
     `https://api.steampowered.com/ISteamUser/ResolveVanityURL/v1/` +
@@ -46,12 +48,16 @@ async function resolveSteamId(apiKey) {
   }
   const json = await res.json();
   if (json?.response?.success !== 1 || !json?.response?.steamid) {
-    throw new Error("Steam Vanity-URL konnte nicht aufgelöst werden.");
+    throw new Error("Steam Vanity-URL could not be triggered.");
   }
   return String(json.response.steamid);
 }
 
-async function fetchSteamHours(appIds = STEAM_GTA5_APP_IDS) {
+async function fetchSteamHours(appId = STEAM_GTA6_APP_ID) {
+  if (!appId) {
+    return null;
+  }
+
   const apiKey = process.env.STEAM_API_KEY;
   if (!apiKey) {
     console.warn("Steam skipped: STEAM_API_KEY missing");
@@ -74,18 +80,13 @@ async function fetchSteamHours(appIds = STEAM_GTA5_APP_IDS) {
   const json = await res.json();
   const games = json?.response?.games || [];
 
-  const matched = games.filter((g) => appIds.includes(Number(g.appid)));
-  if (!matched.length) {
-    console.warn(
-      `Steam GetOwnedGames returned ${games.length} games, none matching ${appIds.join(", ")}`
-    );
+  const matched = games.find((g) => Number(g.appid) === Number(appId));
+  if (!matched) {
+    console.warn(`Steam GetOwnedGames: App-ID ${appId} not found.`);
     return null;
   }
 
-  const totalMinutes = matched.reduce(
-    (sum, g) => sum + (typeof g.playtime_forever === "number" ? g.playtime_forever : 0),
-    0
-  );
+  const totalMinutes = typeof matched.playtime_forever === "number" ? matched.playtime_forever : 0;
   return Math.max(0, Math.floor(totalMinutes / 60));
 }
 
@@ -116,7 +117,7 @@ async function fetchSteamHours(appIds = STEAM_GTA5_APP_IDS) {
   }
 
   if (totalHours === null) {
-    throw new Error("GTA 6 nicht gefunden.");
+    throw new Error("GTA 6 not found.");
   }
 
   const targetDate = getYesterdayVienna();
@@ -176,7 +177,7 @@ async function fetchSteamHours(appIds = STEAM_GTA5_APP_IDS) {
 
   let steamCumulative = null;
   try {
-    steamCumulative = await fetchSteamHours(STEAM_GTA5_APP_IDS);
+    steamCumulative = await fetchSteamHours(STEAM_GTA6_APP_ID);
   } catch (err) {
     console.error("Steam fetch error:", err);
   }
