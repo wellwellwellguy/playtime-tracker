@@ -6,7 +6,7 @@ const {
   getUserTitles,
 } = require("psn-api");
 
-const STEAM_GTA5_APP_IDS = [271590, 3240220]; // GTA V Legacy + Enhanced
+const STEAM_GTA5_APP_IDS = [271590, 3240220];
 const STEAM_VANITY_URL = "wellwellwellguy";
 
 function isoDurationToHours(duration = "") {
@@ -162,7 +162,6 @@ async function fetchSteamHours(appIds = STEAM_GTA5_APP_IDS) {
 
   const totalPcHours = prevTotalPc + pcHours;
 
-  // Steam (GTA V Legacy + Enhanced als Test-AppIDs)
   const prevTotalSteam =
     lastEarlier && typeof lastEarlier.totalSteamHours === "number" && Number.isFinite(lastEarlier.totalSteamHours)
       ? Math.floor(lastEarlier.totalSteamHours)
