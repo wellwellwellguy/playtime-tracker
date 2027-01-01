@@ -6,6 +6,8 @@ const {
   getUserTitles,
 } = require("psn-api");
 
+const STEAM_GTA5_APP_ID = 271590; // GTA V (Test für Steam-Konzept)
+
 function isoDurationToHours(duration = "") {
   const h = Number((duration.match(/(\d+)H/) || [0, 0])[1]);
   const m = Number((duration.match(/(\d+)M/) || [0, 0])[1]);
@@ -27,6 +29,28 @@ function getYesterdayVienna() {
   const now = new Date();
   const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   return yesterday.toLocaleDateString("sv-SE", { timeZone: "Europe/Vienna" });
+}
+
+async function fetchSteamHours(appId = STEAM_GTA5_APP_ID) {
+  const apiKey = process.env.STEAM_API_KEY;
+  const steamId = process.env.STEAM_ID;
+  if (!apiKey || !steamId) return null;
+
+  const url =
+    `https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/` +
+    `?key=${encodeURIComponent(apiKey)}` +
+    `&steamid=${encodeURIComponent(steamId)}` +
+    `&appids_filter[0]=${encodeURIComponent(String(appId))}` +
+    `&include_played_free_games=1`;
+
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Steam API HTTP ${res.status}`);
+  }
+  const json = await res.json();
+  const game = (json?.response?.games || []).find((g) => Number(g.appid) === Number(appId));
+  const minutes = typeof game?.playtime_forever === "number" ? game.playtime_forever : 0;
+  return Math.max(0, Math.floor(minutes / 60));
 }
 
 (async () => {
@@ -87,6 +111,7 @@ function getYesterdayVienna() {
 
   const earlierEntries = data.filter((d) => d.date < targetDate);
   const lastEarlier = earlierEntries[earlierEntries.length - 1];
+
   const prevTotalPc =
     lastEarlier && typeof lastEarlier.totalPcHours === "number" && Number.isFinite(lastEarlier.totalPcHours)
       ? Math.floor(lastEarlier.totalPcHours)
@@ -101,12 +126,43 @@ function getYesterdayVienna() {
 
   const totalPcHours = prevTotalPc + pcHours;
 
+  // Steam (GTA V als Test-AppID)
+  const prevTotalSteam =
+    lastEarlier && typeof lastEarlier.totalSteamHours === "number" && Number.isFinite(lastEarlier.totalSteamHours)
+      ? Math.floor(lastEarlier.totalSteamHours)
+      : earlierEntries.reduce(
+          (sum, d) =>
+            sum +
+            (typeof d.steamHours === "number" && Number.isFinite(d.steamHours)
+              ? Math.max(0, Math.floor(d.steamHours))
+              : 0),
+          0
+        );
+
+  let steamCumulative = null;
+  try {
+    steamCumulative = await fetchSteamHours(STEAM_GTA5_APP_ID);
+  } catch (err) {
+    console.warn("Steam fetch failed, keeping previous value:", err.message);
+  }
+
+  const totalSteamHours =
+    steamCumulative !== null
+      ? Math.max(prevTotalSteam, steamCumulative)
+      : existing && typeof existing.totalSteamHours === "number" && Number.isFinite(existing.totalSteamHours)
+        ? Math.floor(existing.totalSteamHours)
+        : prevTotalSteam;
+
+  const steamHours = Math.max(0, Math.floor(totalSteamHours - prevTotalSteam));
+
   const entry = {
     date: targetDate,
     hours,
     totalHours,
     pcHours,
     totalPcHours,
+    steamHours,
+    totalSteamHours,
     source: "API",
   };
 
