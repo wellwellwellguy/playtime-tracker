@@ -9,8 +9,9 @@
     :root {
       --text: #ffffff;
       --muted: rgba(255, 255, 255, 0.78);
-      --lila: #b688ff;
-      --blue: #22d3cc;
+      --ps5-red: #ff3b5c;
+      --pc-blue: #22d3cc;
+      --steam-green: #22c55e;
       --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
     }
 
@@ -86,13 +87,13 @@
 
     .kpi-split {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
       align-items: start;
     }
 
-    .kpi-split-item:first-child {
-      padding-right: 12px;
+    .kpi-split-item:not(:last-child) {
+      padding-right: 10px;
       border-right: 1px solid rgba(255, 255, 255, 0.14);
     }
 
@@ -105,7 +106,7 @@
 
     .kpi-value {
       margin-top: 6px;
-      font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      font-size: clamp(1.35rem, 2.4vw, 2rem);
       font-weight: 650;
       letter-spacing: -0.02em;
     }
@@ -244,14 +245,19 @@
       flex: 0 0 auto;
     }
 
-    .legend-swatch.lila {
-      background: var(--lila);
-      box-shadow: 0 0 12px rgba(182, 136, 255, 0.55);
+    .legend-swatch.ps5 {
+      background: var(--ps5-red);
+      box-shadow: 0 0 12px rgba(255, 59, 92, 0.55);
     }
 
-    .legend-swatch.blue {
-      background: var(--blue);
+    .legend-swatch.pc {
+      background: var(--pc-blue);
       box-shadow: 0 0 12px rgba(34, 211, 204, 0.55);
+    }
+
+    .legend-swatch.steam {
+      background: var(--steam-green);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.55);
     }
 
     .r-mark {
@@ -334,14 +340,19 @@
 
       <div class="liquid kpi kpi-split" data-lg-radius="24" data-lg-bezel="34" data-lg-scale="44">
         <div class="kpi-split-item">
-          <div class="kpi-label">Playtime on PS5</div>
+          <div class="kpi-label">PS5</div>
           <div id="kpiPs5Sum" class="kpi-value">—</div>
           <div id="kpiPs5SumSub" class="kpi-sub">All-time</div>
         </div>
         <div class="kpi-split-item">
-          <div class="kpi-label">Playtime on PC</div>
+          <div class="kpi-label">PC Port</div>
           <div id="kpiPcSum" class="kpi-value">—</div>
           <div id="kpiPcSumSub" class="kpi-sub">All-time</div>
+        </div>
+        <div class="kpi-split-item">
+          <div class="kpi-label">Steam</div>
+          <div id="kpiSteamSum" class="kpi-value">—</div>
+          <div id="kpiSteamSumSub" class="kpi-sub">All-time</div>
         </div>
       </div>
 
@@ -377,12 +388,16 @@
 
       <div class="legend" aria-label="Legend">
         <span class="legend-item">
-          <span class="legend-swatch lila" aria-hidden="true"></span>
-          <span>PlayStation 5 <span class="r-mark" aria-label="R">R</span></span>
+          <span class="legend-swatch ps5" aria-hidden="true"></span>
+          <span>PlayStation<span class="r-mark" aria-label="R">R</span> 5</span>
         </span>
         <span class="legend-item">
-          <span class="legend-swatch blue" aria-hidden="true"></span>
-          <span>PC</span>
+          <span class="legend-swatch pc" aria-hidden="true"></span>
+          <span>PC Port</span>
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch steam" aria-hidden="true"></span>
+          <span>Steam</span>
         </span>
       </div>
     </section>
@@ -393,13 +408,14 @@
           <tr>
             <th>Date</th>
             <th>Playtime on PS5</th>
-            <th>Playtime on PC</th>
+            <th>Playtime on PC Port</th>
+            <th>Playtime on Steam</th>
             <th>Total playtime</th>
           </tr>
         </thead>
         <tbody id="historyBody">
           <tr>
-            <td colspan="4" class="empty-msg">Loading data.json…</td>
+            <td colspan="5" class="empty-msg">Loading data.json…</td>
           </tr>
         </tbody>
       </table>
@@ -619,6 +635,7 @@
         .map((item) => {
           const parsed = item && typeof item.date === "string" ? parseIsoDate(item.date) : null;
           if (!parsed) return null;
+
           const rawPc =
             typeof item.pcHours === "number" && Number.isFinite(item.pcHours)
               ? item.pcHours
@@ -627,10 +644,22 @@
                 : typeof item.pc === "number" && Number.isFinite(item.pc)
                   ? item.pc
                   : 0;
+
           const rawTotalPc =
             typeof item.totalPcHours === "number" && Number.isFinite(item.totalPcHours)
               ? item.totalPcHours
               : null;
+
+          const rawSteam =
+            typeof item.steamHours === "number" && Number.isFinite(item.steamHours)
+              ? item.steamHours
+              : 0;
+
+          const rawTotalSteam =
+            typeof item.totalSteamHours === "number" && Number.isFinite(item.totalSteamHours)
+              ? item.totalSteamHours
+              : null;
+
           return {
             iso: parsed.iso,
             displayDate: parsed.display,
@@ -639,6 +668,8 @@
             rawTotal: typeof item.totalHours === "number" && Number.isFinite(item.totalHours) ? item.totalHours : null,
             rawPc: Math.max(0, rawPc),
             rawTotalPc: rawTotalPc !== null ? Math.max(0, rawTotalPc) : null,
+            rawSteam: Math.max(0, rawSteam),
+            rawTotalSteam: rawTotalSteam !== null ? Math.max(0, rawTotalSteam) : null,
           };
         })
         .filter(Boolean)
@@ -646,6 +677,7 @@
 
       let prevTotal = null;
       let runningPcTotal = 0;
+      let runningSteamTotal = 0;
 
       return normalized.map((entry) => {
         const totalHours = entry.rawTotal !== null ? Math.floor(entry.rawTotal) : (prevTotal ?? 0);
@@ -660,6 +692,10 @@
         runningPcTotal += pcDailyHours;
         const pcTotalHours = entry.rawTotalPc !== null ? Math.floor(entry.rawTotalPc) : runningPcTotal;
 
+        const steamDailyHours = Math.floor(entry.rawSteam);
+        runningSteamTotal += steamDailyHours;
+        const steamTotalHours = entry.rawTotalSteam !== null ? Math.floor(entry.rawTotalSteam) : runningSteamTotal;
+
         prevTotal = totalHours;
 
         return {
@@ -670,6 +706,8 @@
           totalHours,
           pcDailyHours,
           pcTotalHours,
+          steamDailyHours,
+          steamTotalHours,
         };
       });
     }
@@ -696,44 +734,51 @@
     function render() {
       const filtered = filterEntries(state.entries, state.range);
       const latest = state.entries[state.entries.length - 1];
+
       const ps5Sum = filtered.reduce((acc, e) => acc + Math.floor(e.hours), 0);
       const pcSum = filtered.reduce((acc, e) => acc + Math.floor(e.pcDailyHours), 0);
-      const sum = ps5Sum + pcSum;
+      const steamSum = filtered.reduce((acc, e) => acc + Math.floor(e.steamDailyHours), 0);
+      const sum = ps5Sum + pcSum + steamSum;
       const avg = filtered.length ? Math.floor(sum / filtered.length) : 0;
       const rangeLabel = RANGE_LABELS[state.range] || "All-time";
 
       const latestCombinedTotal = latest
-        ? Math.floor(latest.totalHours) + Math.floor(latest.pcTotalHours)
+        ? Math.floor(latest.totalHours) + Math.floor(latest.pcTotalHours) + Math.floor(latest.steamTotalHours)
         : 0;
 
       document.getElementById("kpiTotal").textContent = latest ? `${latestCombinedTotal} h` : "—";
       const totalSub = document.getElementById("kpiTotalSub");
       if (totalSub) totalSub.textContent = latest ? latest.displayDate : "—";
 
+      document.getElementById("kpiPs5Sum").textContent = `${ps5Sum} h`;
+      document.getElementById("kpiPs5SumSub").textContent = rangeLabel;
+
       document.getElementById("kpiPcSum").textContent = `${pcSum} h`;
       document.getElementById("kpiPcSumSub").textContent = rangeLabel;
 
-      document.getElementById("kpiPs5Sum").textContent = `${ps5Sum} h`;
-      document.getElementById("kpiPs5SumSub").textContent = rangeLabel;
+      document.getElementById("kpiSteamSum").textContent = `${steamSum} h`;
+      document.getElementById("kpiSteamSumSub").textContent = rangeLabel;
 
       document.getElementById("kpiAvg").textContent = `${avg} h`;
       document.getElementById("kpiAvgSub").textContent = rangeLabel;
 
       const tbody = document.getElementById("historyBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="empty-msg">No entries</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="empty-msg">No entries</td></tr>`;
       } else {
         tbody.innerHTML = [...filtered]
           .reverse()
           .map((e) => {
             const ps5Day = Math.floor(e.hours);
             const pcDay = Math.floor(e.pcDailyHours);
-            const total = Math.floor(e.totalHours) + Math.floor(e.pcTotalHours);
+            const steamDay = Math.floor(e.steamDailyHours);
+            const total = Math.floor(e.totalHours) + Math.floor(e.pcTotalHours) + Math.floor(e.steamTotalHours);
             return `
               <tr>
                 <td>${e.displayDate}</td>
                 <td>${ps5Day > 0 ? `${ps5Day} h` : ""}</td>
                 <td>${pcDay > 0 ? `${pcDay} h` : ""}</td>
+                <td>${steamDay > 0 ? `${steamDay} h` : ""}</td>
                 <td>${total} h</td>
               </tr>
             `;
@@ -747,6 +792,7 @@
 
       const ps5Series = filtered.map((e) => (isTotal ? Math.floor(e.totalHours) : Math.floor(e.hours)));
       const pcSeries = filtered.map((e) => (isTotal ? Math.floor(e.pcTotalHours) : Math.floor(e.pcDailyHours)));
+      const steamSeries = filtered.map((e) => (isTotal ? Math.floor(e.steamTotalHours) : Math.floor(e.steamDailyHours)));
 
       state.chart = new Chart(ctx, {
         type: isTotal ? "line" : "bar",
@@ -756,18 +802,18 @@
             {
               label: "PlayStation® 5",
               data: ps5Series,
-              borderColor: "#b688ff",
-              backgroundColor: isTotal ? "rgba(182, 136, 255, 0.24)" : "rgba(182, 136, 255, 0.88)",
+              borderColor: "#ff3b5c",
+              backgroundColor: isTotal ? "rgba(255, 59, 92, 0.22)" : "rgba(255, 59, 92, 0.88)",
               borderWidth: isTotal ? 2.5 : 0,
               borderRadius: 0,
               borderSkipped: false,
               fill: isTotal,
               tension: 0.32,
               pointRadius: isTotal ? 3 : 0,
-              pointBackgroundColor: "#b688ff",
+              pointBackgroundColor: "#ff3b5c",
             },
             {
-              label: "PC",
+              label: "PC Port",
               data: pcSeries,
               borderColor: "#22d3cc",
               backgroundColor: isTotal ? "rgba(34, 211, 204, 0.22)" : "rgba(34, 211, 204, 0.86)",
@@ -778,6 +824,19 @@
               tension: 0.32,
               pointRadius: isTotal ? 3 : 0,
               pointBackgroundColor: "#22d3cc",
+            },
+            {
+              label: "Steam",
+              data: steamSeries,
+              borderColor: "#22c55e",
+              backgroundColor: isTotal ? "rgba(34, 197, 94, 0.22)" : "rgba(34, 197, 94, 0.86)",
+              borderWidth: isTotal ? 2.5 : 0,
+              borderRadius: 0,
+              borderSkipped: false,
+              fill: isTotal,
+              tension: 0.32,
+              pointRadius: isTotal ? 3 : 0,
+              pointBackgroundColor: "#22c55e",
             },
           ],
         },
