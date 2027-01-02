@@ -282,5 +282,15 @@
     "steamHours": 0,
     "totalSteamHours": 0,
     "source": "API"
+  },
+  {
+    "date": "2027-01-01",
+    "hours": 5,
+    "totalHours": 306,
+    "pcHours": 0,
+    "totalPcHours": 7,
+    "steamHours": 0,
+    "totalSteamHours": 0,
+    "source": "API"
   }
 ]
